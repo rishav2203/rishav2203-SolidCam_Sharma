@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./data:/app/data
+      - ./embeddings:/app/embeddings
+      - ./database:/app/database
+    command: >
+      sh -c "python database/init_db.py &&
+             python embeddings/create_embeddings.py &&
+             python app/main.py"
+
+  frontend:
+    build: .
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    command: streamlit run frontend/app.py --server.address=0.0.0.0
